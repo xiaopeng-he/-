@@ -1,8 +1,37 @@
 {% extends "base.html" %}{% block title %}客户中心 - SoloPilot{% endblock %}{% block content %}
-<h1 style="font-size:22px;margin-bottom:4px">客户中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">管理潜在客户和成交客户</p>
-<div class="sc" style="padding:20px;margin-bottom:16px"><h3 style="font-size:14px;margin-bottom:10px">添加客户</h3>
-<form method="post" action="/customers/create"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input name="name" placeholder="客户姓名" required style="padding:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="source" placeholder="来源 (如: 小红书私信)" style="padding:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"></div><textarea name="need" placeholder="客户需求" style="width:100%;padding:10px;margin:8px 0;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px;height:50px"></textarea><button type="submit" style="padding:8px 20px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">添加客户</button></form></div>
-{% for c in customers %}<div class="sc" style="padding:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><strong>{{c.name}}</strong><span style="font-size:11px;color:#4b5563;margin-left:8px">{{c.source or ''}}</span><div style="font-size:12px;color:#9ca3af;margin-top:3px">{{c.need or ''}}</div><span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-top:4px;background:rgba(91,141,239,.1);color:#5b8def">{{c.status}}</span></div><div style="display:flex;gap:6px;align-items:center"><a href="/customers/{{c.id}}/reply" style="padding:5px 10px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);border-radius:6px;color:#a78bfa;font-size:11px;text-decoration:none">AI回复</a>
-<form method="post" action="/customers/{{c.id}}/update" style="display:flex;gap:4px"><select name="status" style="padding:4px 6px;background:#0a0c14;border:1px solid #1e2440;border-radius:4px;color:#e8eaf0;font-size:11px"><option>新线索</option><option>已沟通</option><option>已报价</option><option>待付款</option><option>已成交</option><option>已流失</option></select><button type="submit" style="padding:4px 8px;background:#5b8def;border:none;border-radius:4px;color:#fff;font-size:10px;cursor:pointer">更新</button></form></div></div>{% endfor %}
+<h1 style="font-size:22px;margin-bottom:4px">客户中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:12px">管理潜在客户和成交客户</p>
+
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <form method="get" action="/customers" style="display:flex;gap:8px;flex:1">
+        <input name="search" value="{{search}}" placeholder="搜索客户名或需求..." style="flex:1;padding:8px 12px;background:#131627;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px">
+        <select name="status" style="padding:8px 10px;background:#131627;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px"><option value="">全部状态</option><option value="新线索" {%if status=='新线索'%}selected{%endif%}>新线索</option><option value="已沟通" {%if status=='已沟通'%}selected{%endif%}>已沟通</option><option value="已报价" {%if status=='已报价'%}selected{%endif%}>已报价</option><option value="待付款" {%if status=='待付款'%}selected{%endif%}>待付款</option><option value="已成交" {%if status=='已成交'%}selected{%endif%}>已成交</option><option value="已流失" {%if status=='已流失'%}selected{%endif%}>已流失</option></select>
+        <button type="submit" style="padding:6px 12px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-size:12px;cursor:pointer">筛选</button>
+    </form>
+    <button onclick="document.getElementById('add-form').style.display=document.getElementById('add-form').style.display==='none'?'block':'none'" style="padding:6px 12px;background:transparent;border:1px solid #5b8def;border-radius:6px;color:#5b8def;font-size:12px;cursor:pointer">+ 添加客户</button>
+</div>
+
+<div id="add-form" class="sc" style="display:none;padding:16px;margin-bottom:12px"><h4 style="font-size:13px;margin-bottom:8px;color:#5b8def">添加客户</h4>
+<form method="post" action="/customers/create"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input name="name" placeholder="客户姓名*" required style="padding:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px"><input name="source" placeholder="来源 (小红书/朋友圈/社群)" style="padding:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px"></div><textarea name="need" placeholder="客户需求" style="width:100%;padding:8px;margin:8px 0;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px;height:45px"></textarea><button type="submit" style="padding:6px 16px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;font-size:12px;cursor:pointer">添加</button></form></div>
+
+{% if customers %}
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+<thead><tr style="border-bottom:1px solid #1e2440;color:#6b7280;font-size:11px;text-align:left"><th style="padding:8px">客户</th><th style="padding:8px">来源</th><th style="padding:8px">需求</th><th style="padding:8px">状态</th><th style="padding:8px">操作</th></tr></thead>
+<tbody>
+{% for c in customers %}
+<tr style="border-bottom:1px solid #1e2440;vertical-align:top">
+    <td style="padding:8px"><strong>{{c.name}}</strong></td>
+    <td style="padding:8px;color:#6b7280;font-size:12px">{{c.source or '-'}}</td>
+    <td style="padding:8px;color:#9ca3af;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.need or '-'}}</td>
+    <td style="padding:8px"><span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:{%if c.status=='已成交'%}rgba(62,207,142,.1){%elif c.status=='已流失'%}rgba(242,92,92,.1){%else%}rgba(91,141,239,.1){%endif%};color:{%if c.status=='已成交'%}#3ecf8e{%elif c.status=='已流失'%}#f25c5c{%else%}#5b8def{%endif%}">{{c.status}}</span></td>
+    <td style="padding:8px"><div style="display:flex;gap:4px;flex-wrap:wrap">
+        <a href="/customers/{{c.id}}/reply" style="padding:3px 8px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);border-radius:4px;color:#a78bfa;font-size:10px;text-decoration:none">AI回复</a>
+        <button onclick="quickStatus({{c.id}})" style="padding:3px 6px;background:transparent;border:1px solid #1e2440;border-radius:4px;color:#6b7280;font-size:10px;cursor:pointer">状态</button>
+        <a href="/customers/{{c.id}}/delete" onclick="return confirm('确定删除？')" style="padding:3px 6px;background:transparent;border:1px solid rgba(242,92,92,.2);border-radius:4px;color:#f25c5c;font-size:10px;text-decoration:none">删</a>
+    </div></td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:#6b7280"><div style="font-size:48px;margin-bottom:12px"></div><p style="font-size:15px;margin-bottom:6px">还没有客户</p><p style="font-size:12px">点击「+ 添加客户」或通过内容获客吸引潜在客户</p></div>{% endif %}
+
+<script>function quickStatus(cid){const s=prompt('新状态 (新线索/已沟通/已报价/待付款/已成交/已流失):','已沟通');if(s){const f=document.createElement('form');f.method='post';f.action='/customers/'+cid+'/update';f.innerHTML='<input name=status value='+s+'>';document.body.appendChild(f);f.submit()}}</script>
 <style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
 {% endblock %}

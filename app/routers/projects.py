@@ -13,7 +13,7 @@ async def projects_page(request:Request):
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
     try:
-        ps=db.query(Project).filter_by(user_id=uid).all()
+        ps=db.query(Project).filter_by(user_id=uid).order_by(Project.created_at.desc()).all()
         return _render("projects.html",{"request":request,"projects":ps,"user":uid})
     finally: db.close()
 
@@ -22,9 +22,29 @@ async def create_project(request:Request,name:str=Form(...),target_user:str=Form
     uid=_uid(request)
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
+    try: db.add(Project(user_id=uid,name=name,target_user=target_user,description=description,goal=goal)); db.commit()
+    finally: db.close()
+    return RedirectResponse("/projects",303)
+
+@router.post("/projects/{pid}/edit")
+async def edit_project(request:Request,pid:int,name:str=Form(...),target_user:str=Form(""),description:str=Form(""),goal:str=Form("")):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
     try:
-        db.add(Project(user_id=uid,name=name,target_user=target_user,description=description,goal=goal))
-        db.commit()
+        p=db.query(Project).filter_by(id=pid,user_id=uid).first()
+        if p: p.name=name; p.target_user=target_user; p.description=description; p.goal=goal; db.commit()
+    finally: db.close()
+    return RedirectResponse("/projects",303)
+
+@router.get("/projects/{pid}/delete")
+async def delete_project(request:Request,pid:int):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
+    try:
+        p=db.query(Project).filter_by(id=pid,user_id=uid).first()
+        if p: db.delete(p); db.commit()
     finally: db.close()
     return RedirectResponse("/projects",303)
 

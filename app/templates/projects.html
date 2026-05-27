@@ -1,7 +1,32 @@
 {% extends "base.html" %}{% block title %}项目中心 - SoloPilot{% endblock %}{% block content %}
 <h1 style="font-size:22px;margin-bottom:4px">项目中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">管理你的业务项目</p>
-<div class="sc" style="padding:20px;margin-bottom:16px"><h3 style="font-size:14px;margin-bottom:12px">创建新项目</h3>
-<form method="post" action="/projects/create"><input name="name" placeholder="项目名称 (如: PPT美化接单服务)" required style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="target_user" placeholder="目标用户 (如: 需要答辩PPT的大学生)" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="goal" placeholder="项目目标 (如: 月成交20单)" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><textarea name="description" placeholder="项目描述" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px;height:60px"></textarea><button type="submit" style="padding:10px 24px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">创建项目</button></form></div>
-{% for p in projects %}<div class="sc" style="padding:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><strong>{{p.name}}</strong><span style="color:#6b7280;font-size:12px;margin-left:10px">{{p.target_user or ''}}</span><div style="font-size:11px;color:#4b5563;margin-top:4px">{{p.goal or ''}} | 状态: {{p.status}}</div></div><a href="/projects/{{p.id}}/plan" style="padding:6px 14px;background:linear-gradient(135deg,#5b8def,#a78bfa);border-radius:6px;color:#fff;font-size:12px;font-weight:600;text-decoration:none">AI 分析</a></div>{% endfor %}
+
+<details class="sc" style="padding:18px;margin-bottom:16px"><summary style="font-size:14px;font-weight:600;cursor:pointer;color:#5b8def">+ 创建新项目</summary>
+<form method="post" action="/projects/create" style="margin-top:12px"><input name="name" placeholder="项目名称 (如: PPT美化接单服务)" required style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="target_user" placeholder="目标用户" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="goal" placeholder="项目目标" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><textarea name="description" placeholder="项目描述" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px;height:60px"></textarea><button type="submit" style="padding:10px 24px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">创建项目</button></form></details>
+
+{% if projects %}
+{% for p in projects %}
+<div class="sc" style="padding:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div><strong>{{p.name}}</strong><span style="color:#6b7280;font-size:11px;margin-left:8px">{{p.target_user or ''}}</span><div style="font-size:11px;color:#4b5563;margin-top:2px">{{p.goal or ''}} · {{p.status}}</div></div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <a href="/projects/{{p.id}}/plan" style="padding:5px 10px;background:linear-gradient(135deg,#5b8def,#a78bfa);border-radius:6px;color:#fff;font-size:11px;font-weight:600;text-decoration:none">AI分析</a>
+        <button onclick="editProject({{p.id}},'{{p.name}}','{{p.target_user or ''}}','{{p.goal or ''}}','{{p.description or ''}}')" style="padding:5px 8px;background:transparent;border:1px solid #1e2440;border-radius:4px;color:#6b7280;font-size:10px;cursor:pointer">编辑</button>
+        <a href="/projects/{{p.id}}/delete" onclick="return confirm('确定删除项目{{p.name}}？')" style="padding:5px 8px;background:transparent;border:1px solid rgba(242,92,92,.3);border-radius:4px;color:#f25c5c;font-size:10px;text-decoration:none">删除</a>
+    </div>
+</div>{% endfor %}
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:#6b7280">
+    <div style="font-size:48px;margin-bottom:12px"></div>
+    <p style="font-size:15px;margin-bottom:6px">还没有项目</p>
+    <p style="font-size:12px">点击上方「+ 创建新项目」开始你的第一个业务</p>
+</div>{% endif %}
+
+<div id="edit-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:200;justify-content:center;align-items:flex-start;padding-top:80px">
+    <div style="background:#131627;border:1px solid #1e2440;border-radius:12px;padding:20px;width:400px">
+        <h3 style="margin-bottom:12px">编辑项目</h3>
+        <form id="edit-form" method="post"><input id="edit-name" name="name" required style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input id="edit-target" name="target_user" placeholder="目标用户" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input id="edit-goal" name="goal" placeholder="项目目标" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><textarea id="edit-desc" name="description" placeholder="项目描述" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px;height:60px"></textarea><div style="display:flex;gap:8px"><button type="submit" style="flex:1;padding:8px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">保存</button><button type="button" onclick="document.getElementById('edit-modal').style.display='none'" style="flex:1;padding:8px;background:transparent;border:1px solid #1e2440;border-radius:6px;color:#6b7280;cursor:pointer">取消</button></div></form>
+    </div>
+</div>
+<script>function editProject(id,name,target,goal,desc){document.getElementById('edit-form').action='/projects/'+id+'/edit';document.getElementById('edit-name').value=name;document.getElementById('edit-target').value=target;document.getElementById('edit-goal').value=goal;document.getElementById('edit-desc').value=desc;document.getElementById('edit-modal').style.display='flex'}</script>
 <style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
 {% endblock %}

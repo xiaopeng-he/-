@@ -24,9 +24,29 @@ async def create_order(request:Request,title:str=Form(...),amount:float=Form(0),
     uid=_uid(request)
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
+    try: db.add(Order(user_id=uid,title=title,amount=amount,deadline=deadline,customer_id=customer_id)); db.commit()
+    finally: db.close()
+    return RedirectResponse("/orders",303)
+
+@router.post("/orders/{oid}/edit")
+async def edit_order(request:Request,oid:int,title:str=Form(...),amount:float=Form(0),deadline:str=Form(""),status:str=Form("待交付")):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
     try:
-        db.add(Order(user_id=uid,title=title,amount=amount,deadline=deadline,customer_id=customer_id))
-        db.commit()
+        o=db.query(Order).filter_by(id=oid,user_id=uid).first()
+        if o: o.title=title; o.amount=amount; o.deadline=deadline; o.status=status; db.commit()
+    finally: db.close()
+    return RedirectResponse("/orders",303)
+
+@router.get("/orders/{oid}/delete")
+async def delete_order(request:Request,oid:int):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
+    try:
+        o=db.query(Order).filter_by(id=oid,user_id=uid).first()
+        if o: db.query(Task).filter_by(order_id=oid).delete(); db.delete(o); db.commit()
     finally: db.close()
     return RedirectResponse("/orders",303)
 
@@ -41,8 +61,7 @@ async def ai_tasks(request:Request,oid:int):
         result=agents.delivery_manager(o.title,o.amount,o.deadline or "一周内","按客户要求完成")
         try:
             tasks=json.loads(result.strip().strip("```json").strip("```"))
-            for t in tasks:
-                db.add(Task(order_id=oid,title=t.get("title",""),description=t.get("desc","")))
+            for t in tasks: db.add(Task(order_id=oid,title=t.get("title",""),description=t.get("desc","")))
             db.commit()
         except:
             db.add(Task(order_id=oid,title="完成交付",description=result[:200])); db.commit()
@@ -60,3 +79,14 @@ async def toggle_task(request:Request,tid:int):
         if t: t.status="已完成" if t.status=="待完成" else "待完成"; db.commit()
         return RedirectResponse(request.headers.get("referer","/orders"),303)
     finally: db.close()
+
+@router.get("/tasks/{tid}/delete")
+async def delete_task(request:Request,tid:int):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
+    try:
+        t=db.query(Task).filter_by(id=tid).first()
+        if t: db.delete(t); db.commit()
+    finally: db.close()
+    return RedirectResponse(request.headers.get("referer","/orders"),303)

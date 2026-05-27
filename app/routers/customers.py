@@ -8,14 +8,17 @@ def _uid(r): return r.session.get("user_id")
 def _render(n,ctx={}): return HTMLResponse(env.get_template(n).render(**ctx))
 
 @router.get("/customers",response_class=HTMLResponse)
-async def customers_page(request:Request):
+async def customers_page(request:Request,search:str="",status:str=""):
     uid=_uid(request)
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
     try:
-        cs=db.query(Customer).filter_by(user_id=uid).order_by(Customer.created_at.desc()).all()
+        q=db.query(Customer).filter_by(user_id=uid)
+        if search: q=q.filter(Customer.name.contains(search)|Customer.need.contains(search))
+        if status: q=q.filter_by(status=status)
+        cs=q.order_by(Customer.created_at.desc()).all()
         ps=db.query(Project).filter_by(user_id=uid).all()
-        return _render("customers.html",{"request":request,"customers":cs,"projects":ps,"user":uid})
+        return _render("customers.html",{"request":request,"customers":cs,"projects":ps,"search":search,"status":status,"user":uid})
     finally: db.close()
 
 @router.post("/customers/create")
@@ -23,9 +26,29 @@ async def create_customer(request:Request,name:str=Form(...),source:str=Form("")
     uid=_uid(request)
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
+    try: db.add(Customer(user_id=uid,name=name,source=source,need=need,project_id=project_id,status="新线索")); db.commit()
+    finally: db.close()
+    return RedirectResponse("/customers",303)
+
+@router.post("/customers/{cid}/edit")
+async def edit_customer(request:Request,cid:int,name:str=Form(...),source:str=Form(""),need:str=Form("")):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
     try:
-        db.add(Customer(user_id=uid,name=name,source=source,need=need,project_id=project_id,status="新线索"))
-        db.commit()
+        c=db.query(Customer).filter_by(id=cid,user_id=uid).first()
+        if c: c.name=name; c.source=source; c.need=need; db.commit()
+    finally: db.close()
+    return RedirectResponse("/customers",303)
+
+@router.get("/customers/{cid}/delete")
+async def delete_customer(request:Request,cid:int):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
+    try:
+        c=db.query(Customer).filter_by(id=cid,user_id=uid).first()
+        if c: db.delete(c); db.commit()
     finally: db.close()
     return RedirectResponse("/customers",303)
 
@@ -49,5 +72,5 @@ async def ai_reply(request:Request,cid:int):
         c=db.query(Customer).filter_by(id=cid,user_id=uid).first()
         if not c: return HTMLResponse("客户不存在")
         reply=agents.sales_assistant(c.name,c.need or "未说明","基础版29元/标准版59元/高级版99元",f"客户状态: {c.status}")
-        return HTMLResponse(f"<div style='padding:20px;line-height:2;white-space:pre-wrap;font-size:14px'><h3>AI回复建议</h3>{reply}<br><br><a href='/customers'>← 返回客户列表</a></div>")
+        return _render("agent_result.html",{"request":request,"agent_name":"销售助理 - 客户回复","result":reply,"user":uid})
     finally: db.close()
