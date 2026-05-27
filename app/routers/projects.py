@@ -56,6 +56,7 @@ async def ai_plan(request:Request,pid:int):
     try:
         p=db.query(Project).filter_by(id=pid,user_id=uid).first()
         if not p: return HTMLResponse("项目不存在")
+        agents.set_user(uid)
         result=agents.strategist(p.name,p.target_user or "未指定","个人","月成交20单")
         prices=agents.product_manager(p.name,p.target_user or "未指定","个人服务")
         return _render("project_plan.html",{"request":request,"project":p,"plan":result,"prices":prices,"user":uid})

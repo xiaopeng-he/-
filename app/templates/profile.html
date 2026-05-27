@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}个人中心 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:22px;margin-bottom:16px">个人中心</h1>
+<div class="sc" style="padding:20px;margin-bottom:14px"><h3 style="font-size:14px;margin-bottom:4px">{{user}}</h3><p style="color:#6b7280;font-size:12px">一人公司经营者</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px">
+    <div class="sc"><div class="sv" style="color:#5b8def">{{projects}}</div><div class="sl">项目</div></div>
+    <div class="sc"><div class="sv" style="color:#a78bfa">{{customers}}</div><div class="sl">客户</div></div>
+    <div class="sc"><div class="sv" style="color:#3ecf8e">{{orders}}</div><div class="sl">订单</div></div>
+    <div class="sc"><div class="sv" style="color:#f59e0b">{{ai_calls}}</div><div class="sl">AI调用</div></div>
+    <div class="sc"><div class="sv" style="color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div class="sl">总收入</div></div>
+</div>
+<div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px;color:#a78bfa">AI使用统计</h3><p style="font-size:12px;color:#9ca3af;line-height:1.8">你已累计调用AI {{ai_calls}} 次，AI是你的创业伙伴。<br>每次调用AI（战略分析/产品设计/内容生成/客户回复/任务拆解/财务复盘）都会自动保存到历史记录中。<br>你可以在驾驶舱查看最近的AI输出。</p></div>
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px;padding:14px;text-align:center}.sv{font-size:24px;font-weight:800}.sl{font-size:10px;color:#6b7280;margin-top:3px}</style>
+{% endblock %}

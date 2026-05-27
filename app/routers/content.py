@@ -26,6 +26,7 @@ async def generate_content(request:Request,project_id:int=Form(0),platform:str=F
         p=db.query(Project).filter_by(id=project_id,user_id=uid).first() if project_id else None
         desc=p.description or p.name if p else "个人专业服务"
         target=p.target_user or "有需求的用户" if p else "有需求的用户"
+        agents.set_user(uid)
         result=agents.content_operator(desc,target,platform,goal)
         return _render("content_result.html",{"request":request,"result":result,"platform":platform,"user":uid})
     finally: db.close()

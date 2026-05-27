@@ -1,16 +1,39 @@
 {% extends "base.html" %}{% block title %}驾驶舱 - SoloPilot{% endblock %}{% block content %}
-<h1 style="font-size:22px;margin-bottom:4px">公司驾驶舱</h1><p style="color:#6b7280;font-size:13px;margin-bottom:20px">一目了然你的业务全景</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px">
-    <div class="sc"><div class="sv" style="color:#5b8def">{{projects}}</div><div class="sl">项目数</div></div>
-    <div class="sc"><div class="sv" style="color:#a78bfa">{{customers}}</div><div class="sl">客户线索</div></div>
-    <div class="sc"><div class="sv" style="color:#f59e0b">{{pending_orders}}</div><div class="sl">待交付订单</div></div>
-    <div class="sc"><div class="sv" style="color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div class="sl">本月收入</div></div>
-    <div class="sc"><div class="sv" style="color:#f25c5c">¥{{"%.0f"|format(cost)}}</div><div class="sl">本月成本</div></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px"><div><h1 style="font-size:22px;margin-bottom:2px">公司驾驶舱</h1><p style="color:#6b7280;font-size:13px">一目了然你的业务全景</p></div><a href="/profile" style="padding:6px 14px;background:transparent;border:1px solid #1e2440;border-radius:6px;color:#6b7280;font-size:12px;text-decoration:none">个人中心</a></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:16px">
+    <div class="sc"><div class="sv" style="color:#5b8def">{{projects}}</div><div class="sl">项目</div></div>
+    <div class="sc"><div class="sv" style="color:#a78bfa">{{customers}}</div><div class="sl">客户</div></div>
+    <div class="sc"><div class="sv" style="color:#f59e0b">{{pending_orders}}</div><div class="sl">待交付</div></div>
+    <div class="sc"><div class="sv" style="color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div class="sl">收入</div></div>
+    <div class="sc"><div class="sv" style="color:#f25c5c">¥{{"%.0f"|format(cost)}}</div><div class="sl">成本</div></div>
     <div class="sc"><div class="sv" style="color:{%if profit>=0%}#3ecf8e{%else%}#f25c5c{%endif%}">¥{{"%.0f"|format(profit)}}</div><div class="sl">利润</div></div>
 </div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">今日待办</h3>{% for t in today_tasks %}<div style="padding:8px 0;border-bottom:1px solid #1e2440;font-size:13px;color:#9ca3af"> {{t}}</div>{% else %}<div style="color:#6b7280;font-size:13px">暂无待办</div>{% endfor %}</div>
-    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">AI 经营建议</h3><p style="font-size:13px;color:#9ca3af;line-height:1.8;white-space:pre-wrap">{{advice[:300]}}</p></div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <!-- 今日待办 -->
+    <div class="sc" style="padding:16px"><h3 style="font-size:13px;margin-bottom:10px">今日待办</h3>{% for t in today_tasks %}<div style="padding:7px 0;border-bottom:1px solid #1e2440;font-size:12px;color:#9ca3af"> {{t}}</div>{% endfor %}</div>
+    <!-- AI经营建议 -->
+    <div class="sc" style="padding:16px"><h3 style="font-size:13px;margin-bottom:10px">AI 经营建议</h3><p style="font-size:12px;color:#9ca3af;line-height:1.8;white-space:pre-wrap">{{advice[:350]}}</p></div>
 </div>
-<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px;padding:16px;text-align:center}.sv{font-size:26px;font-weight:800}.sl{font-size:11px;color:#6b7280;margin-top:4px}</style>
+
+<!-- 收入柱状图 -->
+{% if income > 0 %}
+<div class="sc" style="padding:16px;margin-top:14px"><h3 style="font-size:13px;margin-bottom:10px">收入概览</h3>
+<div style="display:flex;align-items:flex-end;gap:20px;height:100px;padding:0 20px">
+    {% for i in range(months|length) %}
+    <div style="flex:1;text-align:center"><div style="background:linear-gradient(180deg,#5b8def,#3ecf8e);width:40px;margin:0 auto;border-radius:4px 4px 0 0;height:{{(vals[i]/max(max(vals),1)*80)+20}}px;min-height:4px"></div><div style="font-size:10px;color:#6b7280;margin-top:4px">{{months[i]}}</div><div style="font-size:10px;color:#3ecf8e;font-weight:600">¥{{"%.0f"|format(vals[i])}}</div></div>{% endfor %}</div></div>{% endif %}
+
+<!-- 客户来源 + AI历史 -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+    {% if source_labels %}
+    <div class="sc" style="padding:16px"><h3 style="font-size:13px;margin-bottom:10px">客户来源分布</h3>
+    {% for i in range(source_labels|length) %}{% set pct=(source_vals[i]/max(source_vals|sum,1)*100)|int %}
+    <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px"><span>{{source_labels[i]}}</span><span style="color:#5b8def">{{source_vals[i]}}人</span></div><div style="height:4px;background:#1e2440;border-radius:2px"><div style="height:100%;background:#5b8def;border-radius:2px;width:{{pct}}%"></div></div></div>{% endfor %}</div>{% endif %}
+    {% if recent_ai %}
+    <div class="sc" style="padding:16px"><h3 style="font-size:13px;margin-bottom:10px">最近AI调用</h3>
+    {% for ai in recent_ai %}<div style="padding:6px 0;border-bottom:1px solid #1e2440;font-size:11px"><span style="color:#a78bfa">{{ai.agent_type}}</span><span style="color:#6b7280;margin-left:8px">{{ai.created_at.strftime('%m-%d %H:%M') if ai.created_at else ''}}</span><div style="color:#9ca3af;margin-top:2px">{{(ai.output_text or '')[:80]}}</div></div>{% endfor %}</div>{% endif %}
+</div>
+
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px;padding:14px;text-align:center}.sv{font-size:24px;font-weight:800}.sl{font-size:10px;color:#6b7280;margin-top:3px}</style>
 {% endblock %}

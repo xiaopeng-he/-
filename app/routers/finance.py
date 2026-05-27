@@ -9,12 +9,14 @@ def _uid(r): return r.session.get("user_id")
 def _render(n,ctx={}): return HTMLResponse(env.get_template(n).render(**ctx))
 
 @router.get("/finance",response_class=HTMLResponse)
-async def finance_page(request:Request):
+async def finance_page(request:Request,ftype:str=""):
     uid=_uid(request)
     if not uid: return RedirectResponse("/")
     db=SessionLocal()
     try:
-        records=db.query(FinanceRecord).filter_by(user_id=uid).order_by(FinanceRecord.created_at.desc()).all()
+        q=db.query(FinanceRecord).filter_by(user_id=uid)
+        if ftype: q=q.filter_by(type=ftype)
+        records=q.order_by(FinanceRecord.created_at.desc()).all()
         ps=db.query(Project).filter_by(user_id=uid).all()
         income=sum(r.amount for r in records if r.type=="收入")
         cost=sum(r.amount for r in records if r.type=="支出")

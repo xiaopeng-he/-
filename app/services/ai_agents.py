@@ -1,11 +1,18 @@
-"""6个AI智能体——战略/产品/运营/销售/交付/财务"""
+"""6个AI智能体——战略/产品/运营/销售/交付/财务，调用结果自动存入历史"""
 import json, logging
 from app.config import config
 logger=logging.getLogger(__name__)
 
+def _save_ai(user_id,agent_type,input_text,output_text):
+    try:
+        from app.models.database import SessionLocal; from app.models.ai_output import AIOutput
+        db=SessionLocal(); db.add(AIOutput(user_id=user_id,agent_type=agent_type,input_text=input_text[:500],output_text=output_text[:2000])); db.commit(); db.close()
+    except Exception as e: logger.warning(f"AI save failed: {e}")
+
 class AIAgents:
     def __init__(self):
-        self._client=None
+        self._client=None; self._uid="anonymous"
+    def set_user(self,uid): self._uid=uid
     @property
     def client(self):
         if self._client is None:
@@ -14,11 +21,17 @@ class AIAgents:
         return self._client
 
     def _call(self,system,user,temp=0.4,max_t=1500):
+        agent=system[:20]
         if not config.DEEPSEEK_API_KEY: return "请先配置DEEPSEEK_API_KEY"
         try:
             r=self.client.chat.completions.create(model=config.DEEPSEEK_MODEL,messages=[{"role":"system","content":system},{"role":"user","content":user}],temperature=temp,max_tokens=max_t)
-            return r.choices[0].message.content.strip()
-        except Exception as e: return f"AI调用失败: {str(e)[:100]}"
+            result=r.choices[0].message.content.strip()
+            _save_ai(self._uid,agent,user[:500],result[:2000])
+            return result
+        except Exception as e:
+            err=f"AI调用失败: {str(e)[:100]}"
+            _save_ai(self._uid,agent,user[:500],err)
+            return err
 
     # 1. 战略顾问
     def strategist(self,project_name,target_user,resources,goal):

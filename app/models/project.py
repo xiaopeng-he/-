@@ -9,4 +9,5 @@ class Project(Base):
     price_plans=Column(Text)
     goal=Column(String(200))
     status=Column(String(20),default="进行中")
+    price_plans=Column(Text,default="")
     created_at=Column(DateTime,server_default=func.now())

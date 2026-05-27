@@ -71,6 +71,7 @@ async def ai_reply(request:Request,cid:int):
     try:
         c=db.query(Customer).filter_by(id=cid,user_id=uid).first()
         if not c: return HTMLResponse("客户不存在")
+        agents.set_user(uid)
         reply=agents.sales_assistant(c.name,c.need or "未说明","基础版29元/标准版59元/高级版99元",f"客户状态: {c.status}")
         return _render("agent_result.html",{"request":request,"agent_name":"销售助理 - 客户回复","result":reply,"user":uid})
     finally: db.close()
