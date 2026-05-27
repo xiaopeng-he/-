@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{% block title %}SoloPilot{% endblock %}</title><link rel="stylesheet" href="/static/css/app.css">{% block head %}{% endblock %}</head>
+<body>
+<nav style="display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;background:rgba(13,15,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid #1e2440;position:sticky;top:0;z-index:100">
+    <div style="display:flex;align-items:baseline;gap:8px"><a href="/dashboard" style="font-size:17px;font-weight:800;background:linear-gradient(135deg,#5b8def,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent">SoloPilot</a><span style="font-size:10px;color:#4b5563">一人公司AI系统</span></div>
+    <div style="display:flex;gap:2px;background:#0a0c14;border-radius:8px;padding:2px">
+        <a href="/dashboard" class="nt {% if request.url.path=='/dashboard'%}na{%endif%}">驾驶舱</a>
+        <a href="/projects" class="nt {% if '/projects' in request.url.path%}na{%endif%}">项目</a>
+        <a href="/agents" class="nt {% if '/agents' in request.url.path%}na{%endif%}">AI员工</a>
+        <a href="/customers" class="nt {% if '/customers' in request.url.path%}na{%endif%}">客户</a>
+        <a href="/orders" class="nt {% if '/orders' in request.url.path%}na{%endif%}">订单</a>
+        <a href="/content" class="nt {% if '/content' in request.url.path%}na{%endif%}">获客</a>
+        <a href="/finance" class="nt {% if '/finance' in request.url.path%}na{%endif%}">财务</a>
+        <a href="/knowledge" class="nt {% if '/knowledge' in request.url.path%}na{%endif%}">知识库</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#6b7280"><span>{{user}}</span><a href="/logout" style="color:#6b7280">退出</a></div>
+</nav>
+<style>.nt{padding:5px 13px;border-radius:6px;font-size:13px;color:#6b7280;text-decoration:none;transition:.2s}.nt:hover{color:#e8eaf0}.na{background:#5b8def;color:#fff!important}</style>
+<main style="max-width:1200px;margin:0 auto;padding:20px 24px">{% block content %}{% endblock %}</main>
+</body></html>

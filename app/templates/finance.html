@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}财务中心 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:22px;margin-bottom:4px">财务与复盘中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">记录收支，AI 帮你分析经营状况</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+    <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">总收入</div></div>
+    <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:#f25c5c">¥{{"%.0f"|format(cost)}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">总成本</div></div>
+    <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:{%if profit>=0%}#3ecf8e{%else%}#f25c5c{%endif%}">¥{{"%.0f"|format(profit)}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">利润</div></div>
+    <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:#5b8def">{{total_orders}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">总订单</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">记录收支</h3><form method="post" action="/finance/add"><select name="type" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><option>收入</option><option>支出</option></select><input name="amount" type="number" placeholder="金额" step="0.01" required style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><input name="note" placeholder="备注" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px"><button type="submit" style="padding:8px 20px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">记录</button></form></div>
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">AI 复盘</h3><a href="/finance/review" style="display:inline-block;padding:10px 20px;background:linear-gradient(135deg,#5b8def,#a78bfa);border-radius:6px;color:#fff;font-size:13px;font-weight:600;text-decoration:none">生成 AI 复盘建议</a><p style="font-size:12px;color:#6b7280;margin-top:10px">AI 会分析你的收入、成本、订单和客户数据，给出经营优化建议</p></div>
+</div>
+<h3 style="font-size:15px;margin:20px 0 10px">收支记录</h3>
+{% for r in records[:20] %}<div class="sc" style="padding:10px;margin-bottom:4px;display:flex;justify-content:space-between;font-size:13px"><span>{{r.type}} - {{r.note or '无备注'}}</span><span style="color:{%if r.type=='收入'%}#3ecf8e{%else%}#f25c5c{%endif%};font-weight:600">{%if r.type=='收入'%}+{%else%}-{%endif%}¥{{"%.0f"|format(r.amount)}}</span></div>{% endfor %}
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
+{% endblock %}

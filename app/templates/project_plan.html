@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}AI分析 - {{project.name}}{% endblock %}{% block content %}
+<h1 style="font-size:20px;margin-bottom:4px">{{project.name}} - AI 分析</h1><a href="/projects" style="color:#5b8def;font-size:12px">← 返回项目列表</a>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;color:#5b8def;margin-bottom:10px">战略分析</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;color:#9ca3af;line-height:1.8">{{plan}}</pre></div>
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;color:#a78bfa;margin-bottom:10px">产品方案</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;color:#9ca3af;line-height:1.8">{{prices}}</pre></div>
+</div><style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
+{% endblock %}

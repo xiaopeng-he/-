@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}{{agent_name}}结果 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:20px;margin-bottom:4px">{{agent_name}} - 输出结果</h1><a href="/agents" style="color:#5b8def;font-size:12px">← 返回AI员工中心</a>
+<div class="sc" style="padding:20px;margin-top:16px"><pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;color:#9ca3af;line-height:2">{{result}}</pre></div>
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}知识库 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:22px;margin-bottom:4px">个人知识库</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">上传项目资料、文案、案例，AI将基于你的知识库生成更精准的内容</p>
+<div class="sc" style="padding:20px;margin-bottom:16px"><h3 style="font-size:14px;margin-bottom:10px">上传资料</h3>
+<form method="post" action="/knowledge/upload" enctype="multipart/form-data">
+    <input type="file" name="file" style="width:100%;padding:10px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px">
+    <input name="note" placeholder="备注说明(可选)" style="width:100%;padding:10px;margin-bottom:10px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:13px">
+    <button type="submit" style="padding:8px 20px;background:#5b8def;border:none;border-radius:6px;color:#fff;font-weight:600;cursor:pointer">上传</button>
+</form></div>
+<h3 style="font-size:15px;margin-bottom:10px">我的资料</h3>
+{% if files %}
+{% for f in files %}<div class="sc" style="padding:10px;margin-bottom:4px;display:flex;justify-content:space-between;font-size:13px"><span>{{f.name}}</span><span style="color:#6b7280;font-size:11px">{{f.size}}字节 | {{f.time}}</span></div>{% endfor %}
+{% else %}<div class="sc" style="padding:30px;text-align:center;color:#6b7280;font-size:13px">暂无上传资料。上传你的项目文档、历史文案或案例，AI会基于这些资料输出更精准的内容。</div>{% endif %}
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
+{% endblock %}

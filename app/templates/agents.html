@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}AI员工中心 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:22px;margin-bottom:4px">AI 员工中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">6个AI智能体，模拟创业团队的不同岗位</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px">
+{% set agents=[('strategist','战略顾问','分析项目方向、商业模式、竞争优势和风险','5b8def'),('product','产品经理','设计产品功能、服务套餐和交付标准','a78bfa'),('content','内容运营','生成小红书/朋友圈/公众号/短视频/社群推广文案','3ecf8e'),('sales','销售助理','生成客户回复话术、报价建议和成交引导','f59e0b'),('delivery','交付经理','将订单拆解为具体可执行的任务清单','f25c5c'),('finance','财务分析师','分析收入、成本、利润和经营效率','60a5fa')] %}
+{% for id,name,desc,color in agents %}
+<div class="sc" style="padding:18px;border-left:3px solid #{{color}}">
+    <h3 style="font-size:15px;color:#{{color}};margin-bottom:4px">{{name}}</h3>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:12px;line-height:1.5">{{desc}}</p>
+    <form method="post" action="/agents/call">
+        <input type="hidden" name="agent" value="{{id}}">
+        <select name="project_id" style="width:100%;padding:8px;margin-bottom:6px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px"><option value="0">选择关联项目(可选)</option>{% for p in projects %}<option value="{{p.id}}">{{p.name}}</option>{% endfor %}</select>
+        <input name="extra" placeholder="补充说明(可选)" style="width:100%;padding:8px;margin-bottom:8px;background:#0a0c14;border:1px solid #1e2440;border-radius:6px;color:#e8eaf0;font-size:12px">
+        <button type="submit" style="width:100%;padding:8px;background:#{{color}};border:none;border-radius:6px;color:#fff;font-size:13px;font-weight:600;cursor:pointer">调用 {{name}}</button>
+    </form>
+</div>{% endfor %}</div>
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px}</style>
+{% endblock %}

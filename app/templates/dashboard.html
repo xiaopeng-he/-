@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}驾驶舱 - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:22px;margin-bottom:4px">公司驾驶舱</h1><p style="color:#6b7280;font-size:13px;margin-bottom:20px">一目了然你的业务全景</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px">
+    <div class="sc"><div class="sv" style="color:#5b8def">{{projects}}</div><div class="sl">项目数</div></div>
+    <div class="sc"><div class="sv" style="color:#a78bfa">{{customers}}</div><div class="sl">客户线索</div></div>
+    <div class="sc"><div class="sv" style="color:#f59e0b">{{pending_orders}}</div><div class="sl">待交付订单</div></div>
+    <div class="sc"><div class="sv" style="color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div class="sl">本月收入</div></div>
+    <div class="sc"><div class="sv" style="color:#f25c5c">¥{{"%.0f"|format(cost)}}</div><div class="sl">本月成本</div></div>
+    <div class="sc"><div class="sv" style="color:{%if profit>=0%}#3ecf8e{%else%}#f25c5c{%endif%}">¥{{"%.0f"|format(profit)}}</div><div class="sl">利润</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">今日待办</h3>{% for t in today_tasks %}<div style="padding:8px 0;border-bottom:1px solid #1e2440;font-size:13px;color:#9ca3af"> {{t}}</div>{% else %}<div style="color:#6b7280;font-size:13px">暂无待办</div>{% endfor %}</div>
+    <div class="sc" style="padding:18px"><h3 style="font-size:14px;margin-bottom:10px">AI 经营建议</h3><p style="font-size:13px;color:#9ca3af;line-height:1.8;white-space:pre-wrap">{{advice[:300]}}</p></div>
+</div>
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px;padding:16px;text-align:center}.sv{font-size:26px;font-weight:800}.sl{font-size:11px;color:#6b7280;margin-top:4px}</style>
+{% endblock %}
