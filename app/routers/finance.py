@@ -36,6 +36,21 @@ async def add_finance(request:Request,type:str=Form(...),amount:float=Form(...),
     finally: db.close()
     return RedirectResponse("/finance",303)
 
+@router.get("/finance/export")
+async def export_finance(request:Request):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    from fastapi.responses import StreamingResponse; import csv, io
+    db=SessionLocal()
+    try:
+        records=db.query(FinanceRecord).filter_by(user_id=uid).order_by(FinanceRecord.created_at.desc()).all()
+        output=io.StringIO(); w=csv.writer(output)
+        w.writerow(["类型","金额","备注","时间"])
+        for r in records: w.writerow([r.type,r.amount,r.note or "",str(r.created_at or "")])
+        output.seek(0)
+        return StreamingResponse(output,media_type="text/csv",headers={"Content-Disposition":"attachment;filename=finance_export.csv"})
+    finally: db.close()
+
 @router.get("/finance/review")
 async def ai_review(request:Request):
     uid=_uid(request)

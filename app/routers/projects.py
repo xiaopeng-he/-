@@ -61,3 +61,20 @@ async def ai_plan(request:Request,pid:int):
         prices=agents.product_manager(p.name,p.target_user or "未指定","个人服务")
         return _render("project_plan.html",{"request":request,"project":p,"plan":result,"prices":prices,"user":uid})
     finally: db.close()
+
+@router.get("/projects/{pid}/detail")
+async def project_detail(request:Request,pid:int):
+    uid=_uid(request)
+    if not uid: return RedirectResponse("/")
+    db=SessionLocal()
+    try:
+        p=db.query(Project).filter_by(id=pid,user_id=uid).first()
+        if not p: return HTMLResponse("项目不存在")
+        from app.models.customer import Customer; from app.models.order import Order; from app.models.finance import FinanceRecord
+        customers=db.query(Customer).filter_by(user_id=uid,project_id=pid).all()
+        orders=db.query(Order).filter_by(user_id=uid).all()
+        records=db.query(FinanceRecord).filter_by(user_id=uid,project_id=pid).all()
+        income=sum(r.amount for r in records if r.type=="收入")
+        cost=sum(r.amount for r in records if r.type=="支出")
+        return _render("project_detail.html",{"request":request,"project":p,"customers":customers,"orders":orders,"income":income,"cost":cost,"profit":income-cost,"user":uid})
+    finally: db.close()

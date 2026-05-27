@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{{project.name}} - SoloPilot{% endblock %}{% block content %}
+<h1 style="font-size:20px;margin-bottom:2px">{{project.name}}</h1><p style="color:#6b7280;font-size:12px;margin-bottom:2px">{{project.target_user or ''}} · {{project.goal or ''}}</p><a href="/projects" style="color:#5b8def;font-size:12px">← 项目列表</a>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0">
+    <div class="sc"><div class="sv" style="color:#5b8def">{{customers|length}}</div><div class="sl">客户</div></div>
+    <div class="sc"><div class="sv" style="color:#f59e0b">{{orders|length}}</div><div class="sl">订单</div></div>
+    <div class="sc"><div class="sv" style="color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div class="sl">收入</div></div>
+    <div class="sc"><div class="sv" style="color:{%if profit>=0%}#3ecf8e{%else%}#f25c5c{%endif%}">¥{{"%.0f"|format(profit)}}</div><div class="sl">利润</div></div>
+</div>
+{% if customers %}<h3 style="font-size:14px;margin-bottom:6px">关联客户</h3>{% for c in customers %}<div class="sc" style="padding:8px;margin-bottom:3px;font-size:12px;display:flex;justify-content:space-between"><span>{{c.name}} <span style="color:#6b7280">{{c.source or ''}}</span></span><span style="color:#5b8def">{{c.status}}</span></div>{% endfor %}{% endif %}
+<style>.sc{background:#131627;border:1px solid #1e2440;border-radius:10px;padding:14px;text-align:center}.sv{font-size:22px;font-weight:800}.sl{font-size:10px;color:#6b7280;margin-top:2px}</style>
+{% endblock %}

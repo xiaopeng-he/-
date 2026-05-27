@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}财务中心 - SoloPilot{% endblock %}{% block content %}
-<h1 style="font-size:22px;margin-bottom:4px">财务与复盘中心</h1><p style="color:#6b7280;font-size:13px;margin-bottom:16px">记录收支，AI 帮你分析经营状况</p>
+<h1 style="font-size:22px;margin-bottom:4px">财务与复盘中心</h1><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><p style="color:#6b7280;font-size:13px">记录收支，AI 帮你分析经营状况</p><a href="/finance/export" style="margin-left:auto;padding:5px 10px;background:transparent;border:1px solid #3ecf8e;border-radius:4px;color:#3ecf8e;font-size:11px;text-decoration:none">导出CSV</a></div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
     <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:#3ecf8e">¥{{"%.0f"|format(income)}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">总收入</div></div>
     <div class="sc" style="text-align:center;padding:16px"><div style="font-size:24px;font-weight:800;color:#f25c5c">¥{{"%.0f"|format(cost)}}</div><div style="font-size:11px;color:#6b7280;margin-top:4px">总成本</div></div>
