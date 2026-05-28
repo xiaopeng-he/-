@@ -75,8 +75,8 @@ SoloPilot：**用户设定目标 → AI 拆解任务 → AI 协助执行 → 系
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/xiaopeng-he/-.git
-cd -
+git clone https://github.com/xiaopeng-he/SoloPilot.git
+cd SoloPilot
 
 # 2. 安装依赖
 pip install -r requirements.txt
